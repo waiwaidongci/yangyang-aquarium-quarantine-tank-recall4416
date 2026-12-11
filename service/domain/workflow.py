@@ -1,5 +1,5 @@
 """Connect measured operation evidence to incident reports and live decisions."""
-from . import diagnostics, dispatches, inventory, observations
+from . import diagnostics, dispatches, inventory, nightwatch, observations
 from . import tank_matching as rules
 
 
@@ -8,6 +8,7 @@ def configure(db):
     observations.configure(db)
     diagnostics.configure(db)
     dispatches.configure(db)
+    nightwatch.configure(db)
 
 
 def stage(db, data):
@@ -23,12 +24,16 @@ def recommend(db, data):
     return dispatches.compose(db, data, rules)
 
 
+def release(db, data):
+    return dispatches.release(db, data, hold=nightwatch.circuit_hold)
+
+
 ACTIONS = {
     "stage-aquarium-holding-inventory": stage,
     "publish-holding-capacity": inventory.publish,
     "measure-aquarium-circuit-status": record,
     "recall-quarantine-tanks": recommend,
-    "release-holding-list": dispatches.release,
+    "release-holding-list": release,
     "inventory-history": inventory.history,
     "diagnose-incidents": diagnostics.review,
     "incident-history": diagnostics.events,
@@ -41,6 +46,12 @@ ACTIONS = {
     "inspect-recommendation": dispatches.inspect,
     "inspect-release": dispatches.receipt_detail,
     "list-releases": dispatches.release_history,
+    "register-watch-stations": nightwatch.register_stations,
+    "open-night-shift": nightwatch.open_shift,
+    "inspect-night-shift": nightwatch.inspect_shift,
+    "raise-lamp-signal": nightwatch.raise_signal,
+    "file-patrol-return": nightwatch.file_return,
+    "inspect-patrol-order": nightwatch.inspect_order,
     **getattr(rules, "ACTIONS", {}),
 }
 

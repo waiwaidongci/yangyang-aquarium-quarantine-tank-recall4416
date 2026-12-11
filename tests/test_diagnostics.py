@@ -44,3 +44,30 @@ class DiagnosticTests(Workbench):
         second = self.app.dispatch("list-inventory-incidents", {})[0]
         self.assertGreater(first["total_open_incidents"], 0)
         self.assertEqual(second["total_open_incidents"], 0)
+
+    def measure(self, stream, at, occupied):
+        return self.app.dispatch("measure-aquarium-circuit-status", {
+            "stream": stream, "inventory_version": 1, "revision": 1, "observed_at": at,
+            "measurements": [
+                {"event": f"counter-{stream}", "kind": "tank", "tank": "tank-west-a",
+                 "occupied": occupied, "cohort": "empty" if occupied == 0 else "arrival-x"},
+                {"event": f"control-{stream}", "kind": "circuit", "circuit": "line-a", "closed": False},
+            ]})[0]
+
+    def test_rollup_total_counts_every_station_despite_row_limit(self):
+        self.start()
+        self.measure("post-alpha", self.at + 10, 10)
+        self.measure("post-beta", self.at + 20, 10)
+        self.measure("post-gamma", self.at + 30, 0)
+        self.measure("post-delta", self.at + 40, 0)
+        narrow = self.app.dispatch("list-inventory-incidents", {"limit": 2})[0]
+        self.assertEqual(narrow["total_open_incidents"], 2)
+        self.assertEqual(narrow["streams_checked"], 5)
+        self.assertEqual(len(narrow["streams_with_incidents"]), 2)
+        single = self.app.dispatch("list-inventory-incidents", {"limit": 1})[0]
+        self.assertEqual(single["total_open_incidents"], 2)
+        self.assertEqual(len(single["streams_with_incidents"]), 1)
+        wide = self.app.dispatch("list-inventory-incidents", {"limit": 5})[0]
+        self.assertEqual(wide["total_open_incidents"], 2)
+        self.assertEqual([row["stream"] for row in wide["streams_with_incidents"]],
+                         ["post-beta", "post-alpha"])

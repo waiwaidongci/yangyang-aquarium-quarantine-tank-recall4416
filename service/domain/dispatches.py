@@ -87,7 +87,7 @@ def inspect(db, data):
     return json.loads(row["recommendation"]) | {"criteria": json.loads(row["criteria"]), "validity": verify(db, row)}
 
 
-def release(db, data):
+def release(db, data, hold=None):
     inputs.fields(data, ("receipt", "request_id", "operator", "option_id", "released_at"))
     receipt = inputs.token(data["receipt"], "receipt")
     identity = inputs.token(data["request_id"], "request_id")
@@ -113,6 +113,8 @@ def release(db, data):
         raise ServiceError(404, "option_unknown", "No such option in the recommendation")
     if "release_until" in candidate and at > candidate["release_until"]:
         raise ServiceError(409, "option_window_elapsed", "The selected option has already reached its start window")
+    if hold is not None:
+        hold(db, sorted({placement["circuit"] for placement in candidate["placements"].values()}))
     db.execute("INSERT INTO release_register VALUES (?, ?, ?, ?, ?)", (receipt, identity, operator, at, encode(candidate)))
     written = db.execute("SELECT * FROM release_register WHERE receipt=?", (receipt,)).fetchone()
     return public_receipt(written, row)

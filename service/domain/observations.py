@@ -142,6 +142,15 @@ def streams(db, data):
     return {"streams": [Snapshot.from_row(row).describe() for row in rows]}
 
 
+def latest_for_inventory(db, version):
+    rows = db.execute("""
+        SELECT a.* FROM measurement_frames a WHERE NOT EXISTS (
+            SELECT 1 FROM measurement_frames b WHERE b.stream=a.stream AND b.revision>a.revision
+        ) AND a.inventory_version=? ORDER BY at DESC, stream
+    """, (version,))
+    return [Snapshot.from_row(row) for row in rows]
+
+
 def current_version(db, stream):
     latest = load(db, stream)
     if latest is None:

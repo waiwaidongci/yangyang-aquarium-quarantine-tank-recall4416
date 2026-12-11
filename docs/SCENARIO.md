@@ -18,3 +18,11 @@
 | 12 | `release-holding-list` | `status`、`revision` |
 | 13 | `inspect-release` | `current_validity` |
 | 14 | `diagnose-incidents` | `incident_count` |
+| 15 | `register-watch-stations` | `stations` |
+| 16 | `open-night-shift` | `wires`、`spare_worst` |
+| 17 | `recall-quarantine-tanks` | `status`、`revision` |
+| 18 | `raise-lamp-signal` | `stations`、`circuits` |
+| 19 | `release-holding-list` | HTTP 409（水路有待查站） |
+| 20 | `file-patrol-return` | `pending`、`resolved` |
+| 21 | `release-holding-list` | `status`（水路解挂后签发） |
+| 22 | `inspect-patrol-order` | `stations`、`pending`、`resolved` |

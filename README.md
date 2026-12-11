@@ -45,6 +45,7 @@ service/             业务服务包
     diagnostics.py     Turn derived invariant violations into replayable opening and closure events.
     dispatches.py      Create recommendations against a precise evidence revision and release only current clean plans.
     inventory.py       Compile source rows into immutable releases and activate them conditionally.
+    nightwatch.py      Plan shared alarm lamps, open patrol orders from lamp signals and hold circuits.
     observations.py    Ingest ordered, immutable snapshots of measurements made during one operation.
     tank_matching.py   Assign externally classified aquarium holding requests to independent tank circuits.
     workflow.py        Connect measured operation evidence to incident reports and live decisions.

@@ -131,12 +131,13 @@ def open_by_inventory(db, data):
     inputs.fields(data, (), ("inventory_version", "limit"))
     limit = inputs.number(data.get("limit", 30), "limit", 1, 100)
     version = inputs.number(data.get("inventory_version", inputs.active(db)["version"]), "inventory_version", 1, 2**62)
-    current = observations.streams(db, {"limit": limit, "inventory_version": version})["streams"]
+    frames = observations.latest_for_inventory(db, version)
     active = []
-    for frame in current:
-        report = get(db, frame["stream"], frame["revision"])
+    for frame in frames:
+        report = get(db, frame.stream, frame.revision)
         if report["incident_count"]:
-            active.append({"stream": frame["stream"], "revision": frame["revision"],
+            active.append({"stream": frame.stream, "revision": frame.revision,
                            "by_rule": report["counts_by_rule"], "incident_count": report["incident_count"]})
-    return {"inventory_version": version, "streams_with_incidents": active,
+    return {"inventory_version": version, "streams_checked": len(frames),
+            "streams_with_incidents": active[:limit],
             "total_open_incidents": sum(report["incident_count"] for report in active)}

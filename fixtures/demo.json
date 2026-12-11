@@ -326,5 +326,144 @@
     "expect": {
       "incident_count": 0
     }
+  },
+  {
+    "action": "register-watch-stations",
+    "data": {
+      "stations": [
+        {
+          "station": "post-east",
+          "circuit": "line-b"
+        }
+      ]
+    },
+    "expect": {
+      "stations": {
+        "post-east": "line-b"
+      }
+    }
+  },
+  {
+    "action": "open-night-shift",
+    "data": {
+      "shift": "night-watch-1",
+      "lamps": [
+        "lamp-1"
+      ],
+      "links": [
+        {
+          "station": "post-east",
+          "lamp": "lamp-1"
+        }
+      ],
+      "wires": 1,
+      "spare": 0,
+      "scenarios": [
+        [],
+        [
+          "post-east"
+        ]
+      ]
+    },
+    "expect": {
+      "shift": "night-watch-1",
+      "wires": 1,
+      "spare_worst": 0
+    }
+  },
+  {
+    "action": "recall-quarantine-tanks",
+    "data": {
+      "request_id": "night-shift-plan",
+      "stream": "operator-round",
+      "deadline": 1796848000,
+      "placements": [
+        {
+          "cohort": "first-group",
+          "group": "juvenile-fresh",
+          "space": 5,
+          "available_zone": "west",
+          "end_at": 1796851400
+        },
+        {
+          "cohort": "second-group",
+          "group": "reef-display",
+          "space": 6,
+          "available_zone": "west",
+          "end_at": 1796852400
+        }
+      ]
+    },
+    "expect": {
+      "status": "ready",
+      "revision": 3
+    }
+  },
+  {
+    "action": "raise-lamp-signal",
+    "data": {
+      "order": "patrol-1",
+      "shift": "night-watch-1",
+      "lamps": [
+        "lamp-1"
+      ]
+    },
+    "expect": {
+      "stations": [
+        "post-east"
+      ],
+      "circuits": [
+        "line-b"
+      ]
+    }
+  },
+  {
+    "action": "release-holding-list",
+    "data": {
+      "request_id": "night-shift-plan",
+      "receipt": "dispatch-B",
+      "operator": "lin-team",
+      "option_id": "tank-west-a+tank-west-b",
+      "released_at": 1796846480
+    },
+    "error": 409
+  },
+  {
+    "action": "file-patrol-return",
+    "data": {
+      "order": "patrol-1",
+      "station": "post-east",
+      "alarming": true
+    },
+    "expect": {
+      "pending": [],
+      "resolved": true
+    }
+  },
+  {
+    "action": "release-holding-list",
+    "data": {
+      "request_id": "night-shift-plan",
+      "receipt": "dispatch-B",
+      "operator": "lin-team",
+      "option_id": "tank-west-a+tank-west-b",
+      "released_at": 1796846480
+    },
+    "expect": {
+      "status": "released"
+    }
+  },
+  {
+    "action": "inspect-patrol-order",
+    "data": {
+      "order": "patrol-1"
+    },
+    "expect": {
+      "stations": [
+        "post-east"
+      ],
+      "pending": [],
+      "resolved": true
+    }
   }
 ]
